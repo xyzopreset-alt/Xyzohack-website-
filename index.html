@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>xyzohack-website</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family:Arial, sans-serif;
+    background:radial-gradient(circle at top,#1a1a1a,#000);
+    color:white;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+button{
+    padding:10px;
+    background:#00f7ff;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{background:#00c2cc;}
+
+.admin-btn{
+    position:absolute;
+    top:20px;
+    right:20px;
+    background:transparent;
+    border:1px solid #00f7ff;
+    color:#00f7ff;
+    padding:6px 12px;
+}
+
+.logout-btn{
+    position:absolute;
+    top:20px;
+    left:20px;
+}
+
+.box{
+    background:rgba(20,20,20,0.95);
+    padding:30px;
+    border-radius:12px;
+    width:500px;
+    text-align:center;
+    box-shadow:0 0 25px #00f7ff33;
+}
+
+h1{font-size:22px;margin-bottom:5px;}
+h3{font-size:16px;margin-bottom:15px;color:#aaa;}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:6px;
+    background:#222;
+    color:white;
+}
+
+/* CATEGORY BUTTON STYLE */
+.category-container{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+    justify-content:center;
+}
+
+.cat-btn{
+    padding:8px 12px;
+    background:#222;
+    border:1px solid #00f7ff55;
+    border-radius:20px;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.cat-btn.active{
+    background:#00f7ff;
+    color:black;
+}
+
+.gif-img{
+    width:100%;
+    border-radius:10px;
+    margin-top:10px;
+}
+
+.small-text{
+    margin-top:8px;
+    font-size:14px;
+    color:#00f7ff;
+}
+
+.account-list{
+    text-align:left;
+    margin-top:15px;
+    font-size:13px;
+    max-height:150px;
+    overflow:auto;
+}
+
+.user-card{
+    background:#111;
+    padding:10px;
+    margin-bottom:10px;
+    border-radius:8px;
+    border:1px solid #00f7ff33;
+}
+
+.delete-btn{
+    background:#ff3b3b;
+    margin-top:5px;
+}
+
+.hidden{display:none;}
+
+.version-text{
+    display:block;
+    margin-top:4px;
+    font-size:12px;
+    color:#aaa;
+}
+
+.box{
+    background:rgba(20,20,20,0.95);
+    padding:30px;
+    border-radius:12px;
+    width:500px;
+    text-align:center;
+    box-shadow:0 0 25px #00f7ff33;
+    transition:0.3s;
+}
+
+.box:hover{
+    box-shadow:0 0 35px #00f7ff88;
+}
+
+input:focus{
+    outline:none;
+    box-shadow:0 0 8px #00f7ff;
+}
+
+.admin-btn{
+    position:absolute;
+    top:20px;
+    right:20px;
+    background:transparent;
+    border:1px solid #00f7ff;
+    color:#00f7ff;
+    padding:6px 12px;
+    transition:0.3s;
+}
+
+.admin-btn:hover{
+    background:#00f7ff;
+    color:black;
+}
+</style>
+</head>
+<body>
+
+<button class="admin-btn" onclick="showAdmin()">Admin</button>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+    <h1>WELCOME TO</h1>
+    <h3>xyzohack-website</h3>
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- ADMIN -->
+<div class="box hidden" id="adminBox">
+    <h1>ADMIN PANEL</h1>
+    <input id="newUsername" placeholder="Username">
+    <input id="newPassword" placeholder="Password">
+    <button onclick="createUser()">Buat Akun</button>
+    <div class="account-list" id="accountList"></div>
+    <button onclick="backToLogin()">Kembali</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="box hidden" id="dashboardBox">
+    <button class="logout-btn" onclick="logout()">Logout</button>
+
+    <h1 id="dashWelcome"></h1>
+    <h3>jangan salah gunakan website</h3>
+    <p>XyzoHack-Website, adalah situs web untuk menghacking device seseoarang. web ini dibuat dan dikembangkan oleh XyzoPreset</p>
+
+    <img src="XyzoHack-Website.gif" class="gif-img">
+    <div class="small-text">
+    XyzoHack-Website<br>
+    <span class="version-text">Versi saat ini 1.1</span>
+</div>
+
+    <input type="text" id="phone" placeholder="Masukkan nomor telepon">
+
+    <div class="category-container" id="categoryContainer">
+        <div class="cat-btn">Force close</div>
+        <div class="cat-btn">Freze home</div>
+        <div class="cat-btn">Blank screen</div>
+        <div class="cat-btn">Black screen</div>
+        <div class="cat-btn">lag</div>
+        <div class="cat-btn">attack1</div>
+        <div class="cat-btn">attack2</div>
+        <div class="cat-btn">attack3</div>
+        <div class="cat-btn">ban</div>
+    </div>
+
+    <button onclick="submitForm()">Kirim</button>
+</div>
+
+<script>
+const ADMIN_PIN="1234";
+
+/* AUTO LOGIN */
+window.onload=function(){
+    const savedUser=localStorage.getItem("loggedInUser");
+    if(savedUser){showDashboard(savedUser);}
+};
+
+/* ADMIN */
+function showAdmin(){
+    let pin=prompt("Masukkan PIN Admin:");
+    if(pin===ADMIN_PIN){
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("adminBox").classList.remove("hidden");
+        loadAccounts();
+    }else{alert("PIN salah.");}
+}
+
+function backToLogin(){
+    document.getElementById("adminBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+}
+
+function createUser(){
+    const username=document.getElementById("newUsername").value;
+    const password=document.getElementById("newPassword").value;
+    if(!username||!password){alert("Isi dulu.");return;}
+
+    let users=JSON.parse(localStorage.getItem("users"))||{};
+    if(users[username]){alert("Username sudah ada.");return;}
+
+    users[username]={
+        password:password,
+        createdAt:new Date().toLocaleString()
+    };
+
+    localStorage.setItem("users",JSON.stringify(users));
+    alert("Akun dibuat.");
+    loadAccounts();
+}
+
+function loadAccounts(){
+    let users=JSON.parse(localStorage.getItem("users"))||{};
+    let list=document.getElementById("accountList");
+    list.innerHTML="";
+    for(let user in users){
+        list.innerHTML+=`
+        <div class="user-card">
+        <b>User:</b> ${user}<br>
+        <b>Pass:</b> ${users[user].password}<br>
+        <b>Dibuat:</b> ${users[user].createdAt}
+        <button class="delete-btn" onclick="deleteUser('${user}')">Hapus</button>
+        </div>`;
+    }
+}
+
+function deleteUser(username){
+    let users=JSON.parse(localStorage.getItem("users"))||{};
+    delete users[username];
+    localStorage.setItem("users",JSON.stringify(users));
+    loadAccounts();
+}
+
+/* LOGIN */
+function login(){
+    const username=document.getElementById("username").value;
+    const password=document.getElementById("password").value;
+    let users=JSON.parse(localStorage.getItem("users"))||{};
+    if(users[username]&&users[username].password===password){
+        localStorage.setItem("loggedInUser",username);
+        showDashboard(username);
+    }else{alert("Login gagal.");}
+}
+
+function showDashboard(username){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("dashboardBox").classList.remove("hidden");
+    document.getElementById("dashWelcome").innerText="Welcome @"+username;
+}
+
+function logout(){
+    localStorage.removeItem("loggedInUser");
+    document.getElementById("dashboardBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+}
+
+/* CATEGORY TAP MAX 3 */
+const catButtons=document.querySelectorAll(".cat-btn");
+
+catButtons.forEach(btn=>{
+    btn.addEventListener("click",function(){
+        if(this.classList.contains("active")){
+            this.classList.remove("active");
+        }else{
+            const activeCount=document.querySelectorAll(".cat-btn.active").length;
+            if(activeCount>=3){
+                alert("Maksimal 3 kategori.");
+                return;
+            }
+            this.classList.add("active");
+        }
+    });
+});
+
+function submitForm(){
+    const phone=document.getElementById("phone").value;
+    const selected=document.querySelectorAll(".cat-btn.active");
+
+    if(!phone){alert("Isi nomor telepon.");return;}
+    if(selected.length===0){alert("Pilih kategori.");return;}
+
+    let categories=[];
+    selected.forEach(btn=>categories.push(btn.innerText));
+
+    alert("Terkirim!\nNomor: "+phone+"\nKategori: "+categories.join(", "));
+}
+</script>
+
+</body>
+</html>
